@@ -12,6 +12,8 @@ import UIKit
 @MainActor
 public protocol ScreenDefinition: Sendable {
 
+    typealias ScreenType = Screen<Self.Input, Self.Output>
+
     // MARK: Core types
 
     /// The data a screen needs to operate.
@@ -47,7 +49,7 @@ public protocol ScreenDefinition: Sendable {
 
     // MARK: Screen creation
 
-    static func create(initialState: Self.State) -> Screen<Self.Input, Self.Output>
+    static func create(initialState: Self.State) -> Self.ScreenType
 }
 
 /// Default `State`, `Action`, `Input`, `Output` types.
@@ -62,7 +64,7 @@ extension ScreenDefinition {
 extension ScreenDefinition where State == EmptyState {
 
     @MainActor
-    public static func create() -> Screen<Self.Input, Self.Output> {
+    public static func create() -> Self.ScreenType {
         create(initialState: EmptyState())
     }
 }

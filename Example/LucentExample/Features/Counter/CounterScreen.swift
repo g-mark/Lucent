@@ -28,11 +28,11 @@ enum CounterScreen: ScreenDefinition {
         case factLoaded(String)
     }
 
-    static func create(initialState: State) -> Screen<Input, Never> {
+    static func create(initialState: State) -> ScreenType {
         create(initialState: initialState, uiStack: .swiftui)
     }
 
-    static func create(initialState: State, uiStack: UIStack) -> Screen<Input, Never> {
+    static func create(initialState: State, uiStack: UIStack) -> ScreenType {
         let store = CounterScreenStore(state: initialState)
         return switch uiStack {
 

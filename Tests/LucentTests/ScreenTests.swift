@@ -174,7 +174,7 @@ private enum ScreenTestModule: ScreenDefinition {
         }
     }
 
-    static func create(initialState: State) -> Screen<Input, Output> {
+    static func create(initialState: State) -> ScreenType {
         fatalError("ScreenTestModule does not create a real screen.")
     }
 }
