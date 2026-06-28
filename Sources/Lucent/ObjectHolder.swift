@@ -9,7 +9,7 @@ import Foundation
 
 
 /// Objects that can hold strong references to other objects
-protocol ObjectHolder: AnyObject {
+public protocol ObjectHolder: AnyObject {
     @MainActor func holdReference(to object: AnyObject)
     @MainActor func releaseReference(to object: AnyObject)
 }
@@ -23,7 +23,7 @@ extension ObjectHolder {
     ///
     /// - Parameter object: The instance to hold a strong reference to.
     @MainActor
-    func holdReference(to object: AnyObject) {
+    public func holdReference(to object: AnyObject) {
         var heldObjects = objc_getAssociatedObject(self, &HeldObjects.associationKey) as? HeldObjects.Dictionary ?? [:]
         heldObjects[ObjectIdentifier(object)] = object
         objc_setAssociatedObject(self, &HeldObjects.associationKey, heldObjects, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -33,7 +33,7 @@ extension ObjectHolder {
     ///
     /// - Parameter object: The instance to let go of.
     @MainActor
-    func releaseReference(to object: AnyObject) {
+    public func releaseReference(to object: AnyObject) {
         guard var heldObjects = objc_getAssociatedObject(self, &HeldObjects.associationKey) as? HeldObjects.Dictionary else { return }
         heldObjects.removeValue(forKey: ObjectIdentifier(object))
         if heldObjects.isEmpty {
