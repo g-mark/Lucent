@@ -39,7 +39,7 @@ private enum ButtonActionScreen: ScreenDefinition {
         case incrementTapped
     }
 
-    static func create(initialState: EmptyState) -> Screen<Never> {
+    static func create(initialState: EmptyState) -> Screen<Input, Never> {
         fatalError("ButtonActionScreen does not create a real screen.")
     }
 }

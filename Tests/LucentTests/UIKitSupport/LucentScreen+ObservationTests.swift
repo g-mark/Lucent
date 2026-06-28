@@ -254,7 +254,7 @@ private enum UIKitObservationScreen: ScreenDefinition {
 
     static let toAction: @Sendable (ViewAction) -> Action = { _ in .ignored }
 
-    static func create(initialState: State) -> Screen<Output> {
+    static func create(initialState: State) -> Screen<Input, Output> {
         fatalError("UIKitObservationScreen does not create a real screen.")
     }
 }
@@ -288,7 +288,7 @@ private enum NonEquatableObservationScreen: ScreenDefinition {
 
     static let toAction: @Sendable (ViewAction) -> Action = { _ in .ignored }
 
-    static func create(initialState: State) -> Screen<Output> {
+    static func create(initialState: State) -> Screen<Input, Output> {
         fatalError("NonEquatableObservationScreen does not create a real screen.")
     }
 }
@@ -331,7 +331,7 @@ private enum CustomEquatableObservationScreen: ScreenDefinition {
 
     static let toAction: @Sendable (ViewAction) -> Action = { _ in .ignored }
 
-    static func create(initialState: State) -> Screen<Output> {
+    static func create(initialState: State) -> Screen<Input, Output> {
         fatalError("CustomEquatableObservationScreen does not create a real screen.")
     }
 }

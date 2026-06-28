@@ -51,6 +51,24 @@ struct ScreenTests {
     }
 
     @MainActor
+    @Test func sendForwardsInputToStore() async throws {
+        let store = ScreenTestStore(state: .init())
+        let screen = Screen(viewController: UIViewController(), store: store)
+        let outputs = Recorder<ScreenTestModule.Output>()
+
+        screen.observe { output in
+            await outputs.append(output)
+        }
+        await allowStoreObserversToRegister()
+
+        screen.send(.submit("Input"))
+
+        try await eventually {
+            await outputs.values == [.message("Input")]
+        }
+    }
+
+    @MainActor
     @Test func observeReturnsScreen() {
         let viewController = UIViewController()
         let store = ScreenTestStore(state: .init())
@@ -72,6 +90,17 @@ struct ScreenTests {
 
         #expect(capturedViewController === viewController)
         #expect(returnedScreen.viewController === viewController)
+    }
+
+    @MainActor
+    @Test func screenConformsToFlowableContentWithUIViewControllerPlacementArtifact() {
+        let viewController = UIViewController()
+        let store = ScreenTestStore(state: .init())
+        let screen = Screen(viewController: viewController, store: store)
+
+        requireScreenFlowableContent(screen)
+
+        #expect(screen.viewController === viewController)
     }
 
     @MainActor
@@ -97,10 +126,24 @@ struct ScreenTests {
     }
 }
 
+@MainActor
+private func requireScreenFlowableContent<Content: FlowableContent>(
+    _ content: Content
+) where
+    Content.Input == ScreenTestModule.Input,
+    Content.Output == ScreenTestModule.Output,
+    Content.PlacementArtifact == UIViewController
+{
+}
+
 private enum ScreenTestModule: ScreenDefinition {
     struct State: Sendable { }
 
     enum Action: Sendable {
+        case submit(String)
+    }
+
+    enum Input: Equatable, Sendable {
         case submit(String)
     }
 
@@ -124,7 +167,14 @@ private enum ScreenTestModule: ScreenDefinition {
         }
     }
 
-    static func create(initialState: State) -> Screen<Output> {
+    static let inputToAction: @Sendable (Input) -> Action = { input in
+        switch input {
+        case .submit(let message):
+            .submit(message)
+        }
+    }
+
+    static func create(initialState: State) -> Screen<Input, Output> {
         fatalError("ScreenTestModule does not create a real screen.")
     }
 }

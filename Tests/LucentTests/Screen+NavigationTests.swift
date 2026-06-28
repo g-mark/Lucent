@@ -48,7 +48,7 @@ struct ScreenNavigationTests {
 private enum NavigationTestScreen: ScreenDefinition {
     struct State: Sendable { }
 
-    static func create(initialState: State) -> Screen<Never> {
+    static func create(initialState: State) -> Screen<Input, Never> {
         fatalError("NavigationTestScreen does not create a real screen.")
     }
 }

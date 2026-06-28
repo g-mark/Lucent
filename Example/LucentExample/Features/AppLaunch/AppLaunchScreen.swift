@@ -24,11 +24,11 @@ enum AppLaunchScreen: ScreenDefinition {
         case appLaunchFinished(Error?)
     }
 
-    static func create() -> Screen<Output> {
+    static func create() -> Screen<Input, Output> {
         create(initialState: State())
     }
 
-    static func create(initialState: State) -> Screen<Output> {
+    static func create(initialState: State) -> Screen<Input, Output> {
         let store = AppLaunchScreenStore(state: initialState)
         return Screen(
             viewController: AppLaunchViewController(viewModel: store.viewModel),

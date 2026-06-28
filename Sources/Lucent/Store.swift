@@ -59,6 +59,11 @@ open class Store<Screen: ScreenDefinition> {
         outputs.observe(outputHandler)
     }
 
+    /// Send external input into the screen through its normal action handling.
+    public func send(input: Screen.Input) {
+        actions.dispatch(Screen.inputToAction(input))
+    }
+
     /// Opportunity for a `Store` subclass to observe `ViewState` changes that happen in the view.
     open func setUpViewStateObservation(viewState: ViewStateObservation<Screen>) {
 

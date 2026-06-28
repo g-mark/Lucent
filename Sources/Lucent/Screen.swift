@@ -11,9 +11,11 @@ import SwiftUI
 
 /// Ephemeral type used during screen creation
 @MainActor
-public struct Screen<Output: Sendable> {
+public struct Screen<Input: Sendable, Output: Sendable> {
 
     public let viewController: UIViewController
+
+    private let _sendInput: @MainActor @Sendable (Input) -> Void
 
     fileprivate let _observe: (@escaping @MainActor @Sendable (Output) async -> Void) -> Void
 
@@ -21,7 +23,7 @@ public struct Screen<Output: Sendable> {
     public init<Content: View, Module: ScreenDefinition>(
         view: Content,
         store: Store<Module>
-    ) where Module.Output == Output {
+    ) where Module.Input == Input, Module.Output == Output {
         self.init(
             viewController: UIHostingController(rootView: view),
             store: store
@@ -32,8 +34,11 @@ public struct Screen<Output: Sendable> {
     public init<Module: ScreenDefinition>(
         viewController: UIViewController,
         store: Store<Module>
-    ) where Module.Output == Output {
+    ) where Module.Input == Input, Module.Output == Output {
         self.viewController = viewController
+        self._sendInput = { input in
+            store.send(input: input)
+        }
         self._observe = { handler in
             store.observe(outputHandler: handler)
         }
@@ -44,6 +49,11 @@ public struct Screen<Output: Sendable> {
 }
 
 extension Screen {
+
+    /// Send external `Input` into the screen.
+    public func send(_ input: Input) {
+        _sendInput(input)
+    }
 
     /// Observe the screen's `Output` events.
     @discardableResult
