@@ -5,6 +5,8 @@
 //  Created by Steven Grosmark on 5/7/26.
 //
 
+import SwiftUI
+import UIKit
 import Lucent
 
 enum CounterScreen: ScreenDefinition {
@@ -34,17 +36,18 @@ enum CounterScreen: ScreenDefinition {
 
     static func create(initialState: State, uiStack: UIStack) -> ScreenType {
         let store = CounterScreenStore(state: initialState)
-        return switch uiStack {
+        switch uiStack {
 
         case .uikit:
-            Screen(
-                viewController: CounterScreenViewController(viewModel: store.viewModel),
-                store: store
-            )
+            let viewController = CounterScreenViewController(viewModel: store.viewModel)
+            viewController.title = "Counter"
+
+            return Screen(viewController: viewController, store: store)
 
         case .swiftui:
-            Screen(
-                view: CounterScreenView(viewModel: store.viewModel),
+            return Screen(
+                view: CounterScreenView(viewModel: store.viewModel)
+                        .navigationTitle("Counter"),
                 store: store
             )
         }
