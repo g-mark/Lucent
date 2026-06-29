@@ -39,15 +39,14 @@ enum CounterScreen: ScreenDefinition {
         switch uiStack {
 
         case .uikit:
-            let viewController = CounterScreenViewController(viewModel: store.viewModel)
-            viewController.title = "Counter"
-
-            return Screen(viewController: viewController, store: store)
+            return Screen(
+                viewController: CounterScreenViewController(viewModel: store.viewModel),
+                store: store
+            )
 
         case .swiftui:
             return Screen(
-                view: CounterScreenView(viewModel: store.viewModel)
-                        .navigationTitle("Counter"),
+                view: CounterScreenView(viewModel: store.viewModel),
                 store: store
             )
         }

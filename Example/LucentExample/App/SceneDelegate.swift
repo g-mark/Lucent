@@ -25,6 +25,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let window = UIWindow(windowScene: windowScene)
 
+        // >>> This could move into an AppFlow
         let screen = AppLaunchScreen
             .create()
             .observe { [weak self] output in
@@ -38,16 +39,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             }
 
         window.rootViewController = screen.viewController
-
-
-
+        // <<< [AppFlow]
 
         self.window = window
-//        self.navigationController = navigationController
-//        self.appMenuFlow = appMenuFlow
-//
-//        appMenuFlow.start()
-//        window.rootViewController = navigationController
         window.makeKeyAndVisible()
     }
 

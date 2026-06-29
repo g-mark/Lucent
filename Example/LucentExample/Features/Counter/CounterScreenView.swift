@@ -25,6 +25,7 @@ struct CounterScreenView: View {
                         computeValue: { $0[.top]}
                     )
             }
+            .navigationTitle("Counter")
     }
 
     @ViewBuilder
