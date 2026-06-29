@@ -71,4 +71,12 @@ extension Screen {
         controller = viewController
         return self
     }
+
+    @discardableResult
+    public func extendLifetime(of objects: AnyObject ...) -> Self {
+        for object in objects {
+            viewController.holdReference(to: object)
+        }
+        return self
+    }
 }

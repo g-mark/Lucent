@@ -18,12 +18,10 @@ final class AppMenuFlow {
     func start() {
         let screen = AppMenuScreen
             .create()
+            .extendLifetime(of: self)
             .observe { [weak self] output in
                 await self?.handle(output)
             }
-
-        // TODO: all flows need a strong refrence to themselves. `holdReference` should be done automatically by Lucent.
-        screen.viewController.holdReference(to: self)
 
         navigationController.setViewControllers([screen.viewController], animated: false)
     }

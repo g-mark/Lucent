@@ -21,6 +21,7 @@ final class WiFiSettingsFlow {
     func start() {
         let screen = WiFiSettingsScreen
             .create()
+            .extendLifetime(of: self)
             .observe { [weak self] output in
                 switch output {
 
@@ -28,9 +29,6 @@ final class WiFiSettingsFlow {
                     self?.showConnectToNetwork(for: network)
                 }
             }
-
-        // TODO: this should be handled by Lucent, once proper Flows are implemented:
-        screen.viewController.holdReference(to: self)
 
         wiFiSettingsScreen = screen
 
@@ -53,3 +51,4 @@ final class WiFiSettingsFlow {
         wiFiSettingsScreen?.viewController.present(screen.viewController, animated: true)
     }
 }
+    
