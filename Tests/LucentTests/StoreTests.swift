@@ -50,6 +50,18 @@ struct StoreTests {
     }
 
     @MainActor
+    @Test func externalInputIsMappedAndUpdatesViewModelState() async throws {
+        let store = TestStore(state: .init(count: 1, name: "initial"))
+        await allowStoreObserversToRegister()
+
+        store.send(input: .finishSideEffect(amount: 3))
+
+        try await eventually {
+            store.viewModel.count == 4
+        }
+    }
+
+    @MainActor
     @Test func viewStateChangesUpdateStoreStateBeforeLaterActions() async throws {
         let store = TestStore(state: .init(count: 1, name: "preserved"))
         let outputs = Recorder<TestScreen.Output>()
@@ -98,6 +110,10 @@ private enum TestScreen: ScreenDefinition {
         case finishSideEffect(amount: Int)
     }
 
+    enum Input: Equatable, Sendable {
+        case finishSideEffect(amount: Int)
+    }
+
     enum Output: Equatable, Sendable {
         case message(String)
         case count(Int)
@@ -136,7 +152,14 @@ private enum TestScreen: ScreenDefinition {
         }
     }
 
-    static func create(initialState: State) -> Screen<Output> {
+    static let inputToAction: @Sendable (Input) -> Action = { input in
+        switch input {
+        case .finishSideEffect(let amount):
+            .finishSideEffect(amount: amount)
+        }
+    }
+
+    static func create(initialState: State) -> ScreenType {
         fatalError("TestScreen does not create a real screen.")
     }
 }

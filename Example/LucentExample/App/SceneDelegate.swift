@@ -8,10 +8,12 @@
 import UIKit
 import Lucent
 
-
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
+
+    private var navigationController: UINavigationController?
+    private var appMenuFlow: AppMenuFlow?
 
 
     func scene(
@@ -23,24 +25,35 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let window = UIWindow(windowScene: windowScene)
 
+        // >>> This could move into an AppFlow
         let screen = AppLaunchScreen
             .create()
-            .observe { output in
+            .observe { [weak self] output in
                 guard case let .appLaunchFinished(error) = output else { return }
 
                 if let error {
                     print("error at app launch:", error)
                 }
 
-                window.rootViewController = CounterScreen
-                    .create(initialState: .init())
-                    .viewController
+                self?.showAppMenuFlow()
             }
 
-        window.rootViewController = screen.viewController
+        window.place(screen, using: .root())
+        // <<< [AppFlow]
 
         self.window = window
         window.makeKeyAndVisible()
+    }
+
+    private func showAppMenuFlow() {
+        let navigationController = UINavigationController()
+        let appMenuFlow = AppMenuFlow(navigationController: navigationController)
+
+        navigationController.place(appMenuFlow, using: .root())
+        window?.place(navigationController, using: .root())
+
+        self.navigationController = navigationController
+        self.appMenuFlow = appMenuFlow
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

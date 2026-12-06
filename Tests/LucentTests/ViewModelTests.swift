@@ -159,7 +159,7 @@ private enum ViewModelTestScreen: ScreenDefinition {
         .ignored
     }
 
-    static func create(initialState: State) -> Screen<Output> {
+    static func create(initialState: State) -> ScreenType {
         fatalError("ViewModelTestScreen does not create a real screen.")
     }
 }
