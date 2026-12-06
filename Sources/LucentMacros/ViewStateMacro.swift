@@ -184,18 +184,6 @@ public struct ViewStateMacro: PeerMacro {
         let propertyLines = properties.map { property in
             "\(property.viewStateIsLet ? "let" : "var") \(property.name): \(property.qualifiedType!)"
         }.joined(separator: "\n    ")
-        let initializer = generateViewStateInitializer(properties: properties)
-
-        return """
-        public nonisolated struct ViewState\(raw: inheritance) {
-            \(raw: propertyLines)
-
-            \(raw: initializer)
-        }
-        """
-    }
-
-    private static func generateViewStateInitializer(properties: [PropInfo]) -> String {
         let parameters = properties.map { property in
             let defaultValue = property.defaultValue.map { " = \($0)" } ?? ""
             return "\(property.name): \(property.qualifiedType!)\(defaultValue)"
@@ -205,10 +193,14 @@ public struct ViewStateMacro: PeerMacro {
         }.joined(separator: "\n        ")
 
         return """
-        public init(
-            \(parameters)
-        ) {
-            \(assignments)
+        public nonisolated struct ViewState\(raw: inheritance) {
+            \(raw: propertyLines)
+
+            public init(
+                \(raw: parameters)
+            ) {
+                \(raw: assignments)
+            }
         }
         """
     }
@@ -231,10 +223,10 @@ public struct ViewStateMacro: PeerMacro {
         static var viewStateProjection: StateProjection<\(raw: stateName), ViewState> {
             .init(
                 toViewState: { state in
-                    \(raw: generateInitializer(name: "ViewState", arguments: toViewStateArguments, indentation: "                "))
+                    \(raw: generateInitializer(name: "ViewState", arguments: toViewStateArguments))
                 },
                 toState: { viewState, state in
-                    \(raw: generateInitializer(name: stateName, arguments: toStateArguments, indentation: "                "))
+                    \(raw: generateInitializer(name: stateName, arguments: toStateArguments))
                 }
             )
         }
@@ -243,8 +235,7 @@ public struct ViewStateMacro: PeerMacro {
 
     private static func generateInitializer(
         name: String,
-        arguments: [String],
-        indentation: String
+        arguments: [String]
     ) -> String {
         guard !arguments.isEmpty else {
             return "\(name)()"
@@ -252,8 +243,8 @@ public struct ViewStateMacro: PeerMacro {
 
         return """
         \(name)(
-        \(arguments.map { "\(indentation)    \($0)" }.joined(separator: ",\n"))
-        \(indentation))
+                        \(arguments.joined(separator: ",\n                "))
+                    )
         """
     }
 }

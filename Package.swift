@@ -52,8 +52,12 @@ let package = Package(
         .testTarget(
             name: "LucentMacrosTests",
             dependencies: [
-                "LucentMacros",
-                .product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax")
+                .target(name: "LucentMacros", condition: .when(platforms: [.macOS])),
+                .product(
+                    name: "SwiftSyntaxMacrosTestSupport",
+                    package: "swift-syntax",
+                    condition: .when(platforms: [.macOS])
+                )
             ]
         )
     ]

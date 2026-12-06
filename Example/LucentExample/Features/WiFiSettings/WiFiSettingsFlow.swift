@@ -7,20 +7,20 @@ import Lucent
 import UIKit
 
 @MainActor
-final class WiFiSettingsFlow {
+final class WiFiSettingsFlow: FlowableContent {
 
-    private let navigationController: UINavigationController
+    private let wiFiSettingsScreen: WiFiSettingsScreen.ScreenType
+    private var connectToNetworkPlacement: PlacementResult?
 
-    private var wiFiSettingsScreen: WiFiSettingsScreen.ScreenType?
-    private weak var connectToNetworkScreenController: UIViewController?
+    let initialContent: UIViewController
 
-    init(navigationController: UINavigationController) {
-        self.navigationController = navigationController
-    }
+    init() {
+        let screen = WiFiSettingsScreen.create()
 
-    func start() {
-        let screen = WiFiSettingsScreen
-            .create()
+        wiFiSettingsScreen = screen
+        initialContent = screen.viewController
+
+        screen
             .extendLifetime(of: self)
             .observe { [weak self] output in
                 switch output {
@@ -29,26 +29,22 @@ final class WiFiSettingsFlow {
                     self?.showConnectToNetwork(for: network)
                 }
             }
-
-        wiFiSettingsScreen = screen
-
-        // TODO: the call site that creates the WiFiSettingsFlow, is responsible for placing it in the view hierarchy. This push shouldn't be done here.
-        navigationController.pushViewController(screen.viewController, animated: true)
     }
 
     private func showConnectToNetwork(for network: WiFiNetwork) {
+        let presenter = wiFiSettingsScreen.viewController
+
         let screen = ConnectToNetworkScreen
-            .create(initialState: .init(network: network))
+            .create(connectionTo: network)
             .observe { [weak self] output in
                 if case let .joined(networkID) = output {
-                    self?.wiFiSettingsScreen?.send(.networkJoined(networkID))
+                    self?.wiFiSettingsScreen.send(.networkJoined(networkID))
                 }
-                self?.connectToNetworkScreenController?.dismiss(animated: true)
+                self?.connectToNetworkPlacement?.unwind(animated: true)
+                self?.connectToNetworkPlacement = nil
             }
 
         screen.viewController.modalPresentationStyle = .formSheet
-        connectToNetworkScreenController = screen.viewController
-        wiFiSettingsScreen?.viewController.present(screen.viewController, animated: true)
+        connectToNetworkPlacement = presenter.place(screen, using: .present(animated: true))
     }
 }
-    

@@ -93,14 +93,14 @@ struct ScreenTests {
     }
 
     @MainActor
-    @Test func screenConformsToFlowableContentWithUIViewControllerPlacementArtifact() {
+    @Test func screenConformsToFlowableContentWithUIViewControllerInitialContent() {
         let viewController = UIViewController()
         let store = ScreenTestStore(state: .init())
         let screen = Screen(viewController: viewController, store: store)
 
         requireScreenFlowableContent(screen)
 
-        #expect(screen.viewController === viewController)
+        #expect(screen.initialContent === viewController)
     }
 
     @MainActor
@@ -132,7 +132,7 @@ private func requireScreenFlowableContent<Content: FlowableContent>(
 ) where
     Content.Input == ScreenTestModule.Input,
     Content.Output == ScreenTestModule.Output,
-    Content.PlacementArtifact == UIViewController
+    Content.InitialContent == UIViewController
 {
 }
 

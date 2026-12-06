@@ -29,6 +29,10 @@ enum ConnectToNetworkScreen: ScreenDefinition {
         case cancelled
     }
 
+    static func create(connectionTo network: WiFiNetwork) -> ScreenType {
+        create(initialState: .init(network: network))
+    }
+
     static func create(initialState: State) -> ScreenType {
         let store = ConnectToNetworkScreenStore(state: initialState)
         return Screen(

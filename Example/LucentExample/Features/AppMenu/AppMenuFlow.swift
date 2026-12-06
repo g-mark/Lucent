@@ -7,23 +7,23 @@ import Lucent
 import UIKit
 
 @MainActor
-final class AppMenuFlow {
+final class AppMenuFlow: FlowableContent {
 
-    private let navigationController: UINavigationController
+    private unowned let navigationController: UINavigationController
+    let initialContent: UIViewController
 
     init(navigationController: UINavigationController) {
         self.navigationController = navigationController
-    }
 
-    func start() {
-        let screen = AppMenuScreen
-            .create()
+        let screen = AppMenuScreen.create()
+
+        initialContent = screen.viewController
+
+        screen
             .extendLifetime(of: self)
             .observe { [weak self] output in
                 await self?.handle(output)
             }
-
-        navigationController.setViewControllers([screen.viewController], animated: false)
     }
 
     private func handle(_ output: AppMenuScreen.Output) async {
@@ -39,12 +39,11 @@ final class AppMenuFlow {
 
         case .counter:
             let screen = CounterScreen.create(initialState: .init())
-            navigationController.pushViewController(screen.viewController, animated: true)
+            navigationController.place(screen, using: .push(animated: true))
 
         case .wiFiSettings:
-            // TODO: the Wifi settings flow just needs a VC, not a more specific nav VC. I.e., it should be able to be presented, pushed, and/or at the root of a tab bar (e.g.).
-            let flow = WiFiSettingsFlow(navigationController: navigationController)
-            flow.start() // TODO: Lucent placement
+            let flow = WiFiSettingsFlow()
+            navigationController.place(flow, using: .push(animated: true))
         }
     }
 }

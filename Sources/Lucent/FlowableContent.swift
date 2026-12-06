@@ -11,9 +11,21 @@ import UIKit
 public protocol FlowableContent {
     associatedtype Input: Sendable = Never
     associatedtype Output: Sendable = Never
-    associatedtype PlacementArtifact
+    associatedtype InitialContent
+
+    var initialContent: InitialContent { get }
 }
 
 extension Screen: FlowableContent {
-    public typealias PlacementArtifact = UIViewController
+
+    public var initialContent: UIViewController {
+        viewController
+    }
+}
+
+extension UIViewController: FlowableContent {
+
+    public var initialContent: UIViewController {
+        self
+    }
 }

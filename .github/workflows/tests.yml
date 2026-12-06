@@ -7,6 +7,16 @@ on:
       - main
 
 jobs:
+  macro-tests:
+    name: macOS macro tests
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run macro expansion tests
+        run: xcodebuild test -scheme MacroTests -destination 'platform=macOS,arch=arm64'
+
   test:
     name: iOS ${{ matrix.ios }}
     runs-on: macos-15 # as of 2026-05-17, same as macos-latest; macos-26 only has ios-26 simulators.
@@ -60,7 +70,7 @@ jobs:
       - name: Run tests
         run: |
           xcodebuild \
-            -scheme Lucent \
+            -scheme iOSTests \
             -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}' \
             -derivedDataPath "$RUNNER_TEMP/LucentDerivedData" \
             test \

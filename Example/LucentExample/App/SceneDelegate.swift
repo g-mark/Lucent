@@ -38,7 +38,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 self?.showAppMenuFlow()
             }
 
-        window.rootViewController = screen.viewController
+        window.place(screen, using: .root())
         // <<< [AppFlow]
 
         self.window = window
@@ -48,8 +48,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private func showAppMenuFlow() {
         let navigationController = UINavigationController()
         let appMenuFlow = AppMenuFlow(navigationController: navigationController)
-        window?.rootViewController = navigationController
-        appMenuFlow.start()
+
+        navigationController.place(appMenuFlow, using: .root())
+        window?.place(navigationController, using: .root())
+
+        self.navigationController = navigationController
+        self.appMenuFlow = appMenuFlow
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

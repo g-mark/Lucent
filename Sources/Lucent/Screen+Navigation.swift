@@ -15,12 +15,8 @@ extension Screen {
     /// If there are no other screens on the stack, this screen will be the root, unanimated.
     @discardableResult
     public func push(onto navController: UINavigationController, animated: Bool) -> Self {
-        if navController.viewControllers.isEmpty {
-            navController.viewControllers = [viewController]
-        }
-        else {
-            navController.pushViewController(viewController, animated: animated)
-        }
+        navController.place(self, using: .push(animated: animated))
+
         return self
     }
 }
